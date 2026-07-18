@@ -1,0 +1,1 @@
+"""Simple NovaCart support agent."""
