@@ -10,9 +10,10 @@ class ChatRequest(BaseModel):
 
 
 class ChatResponse(BaseModel):
-    route: str
+    # route: str
     answer: str
     sources: list[str]
+    session_id: str
 
 
 @asynccontextmanager
@@ -32,4 +33,4 @@ def health():
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest):
-    return ChatResponse(**answer_question(request.message))
+    return ChatResponse(**answer_question(request.message, request.session_id))

@@ -1,11 +1,33 @@
 import json
 from openai import OpenAI
 from app.config import DEEPSEEK_API_KEY, DEEPSEEK_BASE_URL, DEEPSEEK_MODEL
-from app.prompts import ROUTER_PROMPT, SUMMARISER_PROMPT, SQL_PROMPT
+from app.prompts import QUESTION_REPHRASE_PROMPT,  ROUTER_PROMPT, SUMMARISER_PROMPT, SQL_PROMPT
 
 
 def get_client():
     return OpenAI(api_key=DEEPSEEK_API_KEY, base_url=DEEPSEEK_BASE_URL)
+
+
+def resolve_question_with_memory(question, messages):
+    if not messages:
+        return question
+    history_text = "\n".join(
+        f'{message["role"]}: {message["content"]}'
+        for message in messages[-6:]
+    )
+    prompt = QUESTION_REPHRASE_PROMPT.format(
+        question = question,
+        history_text = history_text
+    )
+    response = get_client().chat.completions.create(
+        model=DEEPSEEK_MODEL,
+        messages=[
+            {"role": "system", "content": "You are a helpful assisstant."},
+            {"role": "user", "content": prompt},
+        ],
+        temperature=0.2,
+    )
+    return response.choices[0].message.content
 
 
 

@@ -1,4 +1,28 @@
 
+QUESTION_REPHRASE_PROMPT = """
+You rewrite customer questions into standalone questions.
+
+Use the conversation history and known session context to resolve
+references such as:
+- it
+- that order
+- the product
+- my refund
+- when will it arrive
+
+Do not answer the question.
+Only return the rewritten standalone question.
+
+Conversation history:
+{history_text}
+
+Latest user question:
+{question}
+
+Standalone question:
+"""
+
+###########################################################################################
 ROUTER_PROMPT = """
 You route NovaCart customer-support questions.
 
@@ -10,12 +34,30 @@ Choose exactly one route:
 Also choose one database_action when needed:
 customer, product, order, shipment, refund  or none.
 
+Also choose Sentiment level based on the customer's tone:
+- positive: the customer sounds satisfied, thankful, appreciative, or happy
+- neutral: the customer is asking a normal question without showing strong emotion
+- negative: the customer sounds dissatisfied, disappointed, frustrated, angry,
+  worried, uses cursed words or is complaining about a problem
+
+
+Also choose Urgency level based on the customer's tone and the severity of the issue:
+- low: general question with no immediate problem
+- medium: active customer problem requiring attention
+- high: serious delay, repeated unresolved issue, refund failure,
+  fraud concern, safety concern, legal complaint, chargeback,
+  or explicit demand for immediate help
+
 Return only JSON:
 {
   "route": "vector|database|mixed",
-  "database_action": "customer|product|order|shipment|refund|none"
+  "database_action": "customer|product|order|shipment|refund|none",
+  "sentiment": "positive|neutral|negative",
+  "urgency": "low|medium|high"
 }
 """.strip()
+
+##################################
 
 SQL_PROMPT = """
 You are a SQLite query generator for an e-commerce customer support system.
@@ -406,7 +448,7 @@ Now generate the JSON for this customer question:
 
 {question}
 """
-
+#########################################################################
 SUMMARISER_PROMPT = """
 Customer question:
 {question}
