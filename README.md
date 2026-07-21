@@ -34,8 +34,7 @@ FastAPI /chat
     +--> private performance and HTTP logs
 ```
 
-Latency is **not** returned by the API or shown in Streamlit. Server timing is
-written to `logs/novacart.log` for debugging and later analysis.
+Server timing is written to `logs/novacart.log` for debugging and later analysis.
 
 ## Important files
 
