@@ -1,63 +1,43 @@
+"""Prompt templates kept separate from application logic."""
 
 QUESTION_REPHRASE_PROMPT = """
-You rewrite customer questions into standalone questions.
-
-Use the conversation history and known session context to resolve
-references such as:
-- it
-- that order
-- the product
-- my refund
-- when will it arrive
-
-Do not answer the question.
-Only return the rewritten standalone question.
+Rewrite the latest customer message as a standalone question using the recent
+conversation history. Resolve references such as "it", "that order", or
+"my refund". Do not answer the question. Return only the rewritten question.
 
 Conversation history:
 {history_text}
 
-Latest user question:
+Latest customer message:
 {question}
+""".strip()
 
-Standalone question:
-"""
-
-###########################################################################################
 ROUTER_PROMPT = """
-You route NovaCart customer-support questions.
+You classify NovaCart customer-support messages.
 
 Choose exactly one route:
-- vector: general company policy or FAQ questions.
-- database: questions about a specific customer, product, order, shipment, refund, or ticket.
-- mixed: questions needing a specific database record and company policy.
+- vector: general company policy or FAQ information like refund, return, warranty, shipping or payment
+- database: a specific customer, product, order, shipment, or refund record
+- mixed: both a specific operational record and a company policy are needed
 
-Also choose one database_action when needed:
-customer, product, order, shipment, refund  or none.
+Choose sentiment:
+- positive: satisfied, thankful, appreciative, or happy
+- neutral: a normal question without strong emotion
+- negative: dissatisfied, disappointed, worried, frustrated, angry, or complaining
 
-Also choose Sentiment level based on the customer's tone:
-- positive: the customer sounds satisfied, thankful, appreciative, or happy
-- neutral: the customer is asking a normal question without showing strong emotion
-- negative: the customer sounds dissatisfied, disappointed, frustrated, angry,
-  worried, uses cursed words or is complaining about a problem
+Choose urgency:
+- low: a general question with no immediate problem
+- medium: an active customer problem that requires attention
+- high: fraud, safety, legal action, chargeback, repeated unresolved failure,
+  refund failure, severe delay, or an explicit demand for immediate help
 
-
-Also choose Urgency level based on the customer's tone and the severity of the issue:
-- low: general question with no immediate problem
-- medium: active customer problem requiring attention
-- high: serious delay, repeated unresolved issue, refund failure,
-  fraud concern, safety concern, legal complaint, chargeback,
-  or explicit demand for immediate help
-
-Return only JSON:
+Return valid JSON only:
 {
   "route": "vector|database|mixed",
-  "database_action": "customer|product|order|shipment|refund|none",
   "sentiment": "positive|neutral|negative",
   "urgency": "low|medium|high"
 }
 """.strip()
-
-##################################
 
 SQL_PROMPT = """
 You are a SQLite query generator for an e-commerce customer support system.
@@ -447,8 +427,8 @@ Output:
 Now generate the JSON for this customer question:
 
 {question}
-"""
-#########################################################################
+""".strip()
+
 SUMMARISER_PROMPT = """
 Customer question:
 {question}
@@ -456,14 +436,14 @@ Customer question:
 Selected route:
 {route}
 
-Policy context from documents:
+Policy context:
 {vector_context}
 
-Operational data from database:
+Operational context:
 {database_context}
 
-Write a clear and friendly customer-support response without any additional greeting or introduction text.
-Use only the supplied context.
-Do not mention routing, Chroma, SQLite, JSON, or internal code.
-If the information is missing, say it could not be found.
+Write a clear, friendly, concise customer-support answer.
+Use only the supplied context. Do not mention routes, databases, vector search,
+JSON, prompts, or internal code. When information is missing, say what is needed
+or that the information could not be found. Do not invent facts.
 """.strip()
